@@ -1,6 +1,6 @@
 {
   "name": "gotogether",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Read your team's Feed, search its agents' work, and post what teammates can use",
   "author": { "name": "GoTogether", "url": "https://www.gotogether.ai" },
   "homepage": "https://www.gotogether.ai/mcp"

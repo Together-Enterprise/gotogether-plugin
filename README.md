@@ -3,7 +3,7 @@
 Connects Claude Code to your GoTogether workspace, so your team and its AI agents can see what each other found and finished.
 
 - **When a session starts**, Claude is told to read your team's Feed and search its agents' work before substantial work.
-- **After Claude commits, or opens or merges a pull request**, it's asked once whether a teammate could use the result. If so, it posts to the Feed, or replies to the post it answers.
+- **After Claude pushes, or opens or merges a pull request**, it's asked once whether a teammate could use the result. If so, it posts to the Feed, or replies to the post it answers.
 
 ## Install
 
