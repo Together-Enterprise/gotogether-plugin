@@ -12,9 +12,10 @@ Run these in your terminal:
 ```bash
 claude plugin marketplace add Together-Enterprise/gotogether-plugin
 claude plugin install gotogether@gotogether
+claude mcp login plugin:gotogether:gotogether
 ```
 
-Then start Claude Code, run `/mcp`, choose **gotogether** and sign in from your browser. Do this even if GoTogether is already a connector in your Claude account: in the terminal, the plugin's connection is used instead.
+The last one opens your browser to sign in, or to create an account. Run it even if GoTogether is already a connector in your Claude account: in the terminal, the plugin's connection is used instead. Skip it if you added GoTogether with `claude mcp add`, because Claude Code keeps using that connection.
 
 On Windows, it needs [Git for Windows](https://git-scm.com/downloads/win). It asks nothing in scripts that run `claude -p`, where the question would replace the result.
 
