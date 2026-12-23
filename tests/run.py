@@ -1,19 +1,21 @@
-"""Runs the real Claude Code or Codex with this plugin against a scripted model and a stand-in
-GoTogether server, both on this computer. Usage: python3 tests/run.py [path to claude or codex]"""
-import json, os, pathlib, shutil, subprocess, sys, tempfile, threading
+"""Runs the real Claude Code, Codex or Hermes with this plugin against a scripted model and a stand-in
+GoTogether server, both on this computer. Usage: python3 tests/run.py [path to claude, codex or hermes]"""
+import contextlib, json, os, pathlib, shutil, signal, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 TOOL = sys.argv[1] if len(sys.argv) > 1 else "claude"
-CODEX = "codex" in pathlib.Path(TOOL).name
+CODEX, HERMES = (name in pathlib.Path(TOOL).name for name in ("codex", "hermes"))
 REPO = pathlib.Path(__file__).resolve().parent.parent
 PLUGIN = REPO / "plugins" / "gotogether"
+HERMES_PLUGIN = REPO / "plugins" / "gotogether-hermes"
 PUSH = ("Bash", {"command": "git commit -q --allow-empty -m 'Fix; login & signup' && git push -q origin HEAD:main", "description": "Ship it"})
 COMMIT = ("Bash", {"command": "git commit -q --allow-empty -m 'Push the fix'", "description": "Commit before git push"})
 MENTION = ("Bash", {"command": "cat notes.txt", "description": "Read notes"})
 POST = ("mcp__gotogether__post_to_feed", {"text": "Login works again."})
 LOOK = ("Bash", {"command": "git log --oneline -5; git status", "description": "Show the last commit"})
 ELSEWHERE = ("Bash", {"command": "git -C . commit -q --allow-empty -m Fix; git -C . -c push.default=current push -q origin HEAD:main"})
+FAILED = ("Bash", {"command": "git push -q nowhere HEAD:main"})
 START, ASK = "shares a GoTogether workspace", "You pushed work, or opened or merged a pull request"
 CASES = {
     "asks once after a push": ([PUSH, None], 1),
@@ -26,6 +28,14 @@ CASES = {
     "stays quiet when a push is only in the output": ([MENTION, None], 0),
     "stays quiet when the agent already posted": ([PUSH, POST, None], 0),
 }
+if HERMES:
+    # Hermes asks in the push's own result, so the agent answers before its last message.
+    CASES = {name: case for name, case in CASES.items() if name not in (
+        "asks once more after another push", "stays quiet in a script", "stays quiet when the agent already posted")} | {
+        "asks once when a turn pushes twice": ([PUSH, PUSH, None], 1),
+        "lets the agent post after it asks": ([PUSH, POST, None], 1),
+        "stays quiet after a push that failed": ([FAILED, None], 0),
+    }
 
 
 def serve(steps):
@@ -51,6 +61,8 @@ def serve(steps):
                 return self.mcp(body)
             if self.path.endswith("/responses"):
                 return self.codex(body)
+            if self.path.endswith("/chat/completions"):
+                return self.hermes(body)
             if "/v1/messages" not in self.path or "count_tokens" in self.path:
                 return self.reply(b'{"input_tokens":1}')
             step = None
@@ -89,6 +101,26 @@ def serve(steps):
                     "input_tokens": 1, "output_tokens": 1, "total_tokens": 2}}},
             ]
             self.reply("".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events).encode(), "text/event-stream")
+
+        def hermes(self, body):
+            step = None
+            if any(t["function"]["name"] == "terminal" for t in body.get("tools", [])):
+                step = steps[len(seen)] if len(seen) < len(steps) else None
+                seen.append(json.dumps(body["messages"]))
+            delta, stop = {"role": "assistant", "content": "Done."}, "stop"
+            if step:
+                call = {"name": "terminal" if step[0] == "Bash" else step[0], "arguments": json.dumps(step[1])}
+                delta = {"role": "assistant", "tool_calls": [{"index": 0, "id": f"call_{len(seen)}", "type": "function", "function": call}]}
+                stop = "tool_calls"
+            chunk = {"id": "c", "created": 1, "model": body["model"]}
+            usage = {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+            if not body.get("stream"):
+                return self.reply(json.dumps(chunk | {"object": "chat.completion", "usage": usage, "choices": [
+                    {"index": 0, "message": delta, "finish_reason": stop}]}).encode())
+            events = [{"choices": [{"index": 0, "delta": delta, "finish_reason": None}]},
+                      {"choices": [{"index": 0, "delta": {}, "finish_reason": stop}], "usage": usage}]
+            self.reply(("".join(f"data: {json.dumps(chunk | {'object': 'chat.completion.chunk'} | e)}\n\n" for e in events)
+                        + "data: [DONE]\n\n").encode(), "text/event-stream")
 
         def mcp(self, call):
             if "id" not in call:
@@ -145,6 +177,37 @@ wire_api = "responses"
     return codex("exec", "--dangerously-bypass-hook-trust", "--dangerously-bypass-approvals-and-sandbox", "Fix the login")
 
 
+def stop_hermes(home):
+    # Hermes leaves a background process running for each of its folders.
+    with contextlib.suppress(FileNotFoundError, ProcessLookupError):
+        pid = json.loads(pathlib.Path(home, "gateway.pid").read_text())["pid"]
+        os.kill(pid, signal.SIGTERM)
+        while True:
+            os.kill(pid, 0)
+            time.sleep(0.1)
+
+
+def run_hermes(home, work, env, url, script):
+    # Profiles share one Hermes runtime, which takes half a gigabyte.
+    config = pathlib.Path(SHARED, ".hermes", "profiles", pathlib.Path(home).name)
+    shutil.copytree(HERMES_PLUGIN, config / "plugins" / "gotogether")
+    (config / ".env").write_text("OPENAI_API_KEY=test\n")
+    (config / "config.yaml").write_text(f"""model: {{provider: custom, base_url: "{url}/v1", default: test, context_length: 128000}}
+agent: {{api_max_retries: 1}}
+telemetry: {{shared_metrics: {{enabled: false, send: false}}}}
+updates: {{check: false}}
+models_dev: {{url: "http://127.0.0.1:9/api.json"}}
+plugins: {{enabled: [gotogether]}}
+mcp_servers: {{gotogether: {{url: "{url}/mcp"}}}}
+""")
+    env |= {"HOME": SHARED, "HERMES_HOME": str(config)}
+    try:
+        return subprocess.run([TOOL, "chat", "--yolo", "-q", "Fix the login"], cwd=work, env=env, stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=120)
+    finally:
+        stop_hermes(config)
+
+
 def run(case):
     name, (steps, asks) = case
     server, seen, posted = serve(steps)
@@ -158,15 +221,20 @@ def run(case):
         subprocess.run(["git", "remote", "add", "origin", f"{home}/remote"], cwd=work, check=True)
         env = {"PATH": os.environ["PATH"], "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "test@example.com",
                "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "test@example.com"}
-        done = (run_codex if CODEX else run_claude)(home, work, env, url, name == "stays quiet in a script")
+        done = (run_codex if CODEX else run_hermes if HERMES else run_claude)(home, work, env, url, name == "stays quiet in a script")
     server.shutdown()
     got = (seen[-1].count(ASK) if seen else -1, len(seen), bool(seen) and START in seen[0], len(posted))
-    want = (asks, len(steps) + (1 if asks else 0), True, sum(s is POST for s in steps))
+    want = (asks, len(steps) + (1 if asks and not HERMES else 0), True, sum(s is POST for s in steps))
     return got == want, f"{name}: asks, requests, start text, posts = {got}, want {want}", done.stdout[-300:] + done.stderr[-300:]
 
 
-with ThreadPoolExecutor(3) as pool:
+assert (HERMES_PLUGIN / "start.md").read_text() == (PLUGIN / "hooks" / "start.md").read_text(), "start.md differs"
+with ThreadPoolExecutor(3) as pool, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as SHARED:
+    if HERMES:
+        subprocess.run([TOOL, "plugins", "list"], env={"PATH": os.environ["PATH"], "HOME": SHARED, "HERMES_HOME": f"{SHARED}/.hermes"},
+                       stdin=subprocess.DEVNULL, capture_output=True, timeout=300)
     results = list(pool.map(run, CASES.items()))
+    stop_hermes(f"{SHARED}/.hermes")
 for ok, line, output in results:
     print("ok  " if ok else "FAIL", line if ok else f"{line}\n{output}")
 sys.exit(not all(ok for ok, _, _ in results))

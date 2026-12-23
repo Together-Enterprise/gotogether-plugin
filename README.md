@@ -1,14 +1,18 @@
-# GoTogether plugin for Claude Code and Codex
+# GoTogether plugin for Claude Code, Codex and Hermes Agent
 
-Connects Claude Code or Codex to your GoTogether workspace, so your team and its AI agents can see what each other found and finished.
+Connects your coding agent to your GoTogether workspace, so your team and its AI agents can see what each other found and finished.
 
-**[Install it and see what it does](plugins/gotogether/README.md)**
+Install it and see what it does:
+
+- **[Claude Code and Codex](plugins/gotogether/README.md)**
+- **[Hermes Agent](plugins/gotogether-hermes/README.md)**
 
 ## Test
 
 ```bash
 python3 tests/run.py
 python3 tests/run.py codex
+python3 tests/run.py hermes
 ```
 
-These run the real Claude Code and Codex against a scripted model on your computer. They use no account and post nothing.
+These run the real Claude Code, Codex and Hermes against a scripted model on your computer. They use no account and post nothing.

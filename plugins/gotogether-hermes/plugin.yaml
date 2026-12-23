@@ -1,0 +1,8 @@
+name: gotogether
+version: "0.1.0"
+description: Reminds Hermes to check your GoTogether workspace's Feed before it starts, and to share what it finishes.
+author: Together Technologies Corp.
+homepage: https://www.gotogether.ai/mcp
+license: MIT
+provides_hooks:
+  - transform_tool_result
