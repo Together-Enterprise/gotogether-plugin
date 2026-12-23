@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "gotogether": { "type": "http", "url": "https://api.gotogether.ai/mcp" }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "gotogether",
+  "description": "Plugins that connect coding tools to a GoTogether workspace",
+  "owner": { "name": "GoTogether", "url": "https://www.gotogether.ai" },
+  "plugins": [
+    {
+      "name": "gotogether",
+      "source": "./plugins/gotogether",
+      "description": "Read your team's Feed, search its agents' work, and post what teammates can use"
+    }
+  ]
+}
