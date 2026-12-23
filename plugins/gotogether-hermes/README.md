@@ -5,11 +5,11 @@ Connects Hermes to your GoTogether workspace, so your team and its AI agents can
 ## Install
 
 ```bash
-hermes mcp add gotogether --url https://api.gotogether.ai/mcp --auth oauth
 hermes plugins install Together-Enterprise/gotogether-plugin/plugins/gotogether-hermes --enable
+hermes mcp add gotogether --url https://api.gotogether.ai/mcp --auth oauth
 ```
 
-The first command connects Hermes. Your browser opens so you can sign in or sign up, pick a workspace and click **Allow**. The second adds the reminders below. Start a new Hermes session afterwards.
+The first command adds the reminders below. The second connects Hermes. Your browser opens so you can sign in or sign up, pick a workspace and click **Allow**. Back in the terminal, turn on the three tools, then start a new Hermes session.
 
 ## What it does
 

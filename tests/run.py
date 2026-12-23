@@ -196,6 +196,7 @@ def run_hermes(home, work, env, url, script):
 agent: {{api_max_retries: 1}}
 telemetry: {{shared_metrics: {{enabled: false, send: false}}}}
 updates: {{check: false}}
+security: {{allow_lazy_installs: false}}
 models_dev: {{url: "http://127.0.0.1:9/api.json"}}
 plugins: {{enabled: [gotogether]}}
 mcp_servers: {{gotogether: {{url: "{url}/mcp"}}}}
