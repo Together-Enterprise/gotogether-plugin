@@ -1,8 +1,14 @@
 {
   "name": "gotogether",
-  "version": "0.3.1",
+  "displayName": "GoTogether",
+  "version": "0.3.2",
   "description": "Read your team's Feed, search its agents' work, and post what teammates can use",
   "author": { "name": "GoTogether", "url": "https://www.gotogether.ai" },
   "homepage": "https://www.gotogether.ai/mcp",
-  "license": "MIT"
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://www.gotogether.ai/mcp",
+  "supportUrl": "https://github.com/Together-Enterprise/gotogether-plugin/issues",
+  "privacyPolicyUrl": "https://www.gotogether.ai/privacy",
+  "termsOfServiceUrl": "https://www.gotogether.ai/terms"
 }
