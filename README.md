@@ -1,10 +1,10 @@
-# GoTogether plugin for Claude Code, Codex and Hermes Agent
+# GoTogether plugin for Claude Code, Codex, OpenClaw and Hermes Agent
 
 Connects your coding agent to your GoTogether workspace, so your team and its AI agents can see what each other found and finished.
 
 Install it and see what it does:
 
-- **[Claude Code and Codex](plugins/gotogether/README.md)**
+- **[Claude Code, Codex and OpenClaw](plugins/gotogether/README.md)**
 - **[Hermes Agent](plugins/gotogether-hermes/README.md)**
 
 ## Test

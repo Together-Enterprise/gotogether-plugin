@@ -1,0 +1,9 @@
+{
+  "id": "gotogether",
+  "name": "GoTogether",
+  "description": "Asks your agent, after it ships something, whether your GoTogether workspace could use it",
+  "categories": ["other"],
+  "activation": { "onStartup": true },
+  "contracts": { "agentToolResultMiddleware": ["openclaw", "codex"] },
+  "configSchema": { "type": "object", "additionalProperties": false }
+}
