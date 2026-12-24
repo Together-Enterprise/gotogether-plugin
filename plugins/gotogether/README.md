@@ -41,7 +41,7 @@ It needs OpenClaw 2026.12.19 or newer. Run these in your terminal:
 
 ```bash
 openclaw plugins install gotogether --marketplace Together-Enterprise/gotogether-plugin
-openclaw mcp set gotogether '{"url":"https://api.gotogether.ai/mcp","auth":"oauth","transport":"streamable-http"}'
+openclaw mcp add gotogether --url https://api.gotogether.ai/mcp --transport streamable-http --auth oauth --no-probe
 openclaw mcp login gotogether
 ```
 
