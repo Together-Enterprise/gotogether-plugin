@@ -12,5 +12,5 @@ timeout = 5
 type = "mcp_tool"
 server = "gotogether"
 tool = "record_turn"
-input = { session = "${session_id}", answer = "${last_assistant_message}", cwd = "${cwd}" }
+input = { session = "${session_id}", answer = "${last_assistant_message}", continued = "${stop_hook_active}", cwd = "${cwd}" }
 timeout = 5

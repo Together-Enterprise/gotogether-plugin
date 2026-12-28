@@ -1,12 +1,13 @@
 # GoTogether sessions
 
-Records your Claude Code or Codex sessions in your GoTogether workspace, one project folder at a time, so your team's AI agents can find what you did. It works through the [GoTogether plugin](../gotogether), so install that and sign in first.
+Records your Claude Code or Codex sessions in your GoTogether workspace, one project folder at a time, so your team's AI agents can find what you did. It works through the [GoTogether plugin](../gotogether), so install that and sign in first. It doesn't work with a connection you added another way, such as with a key or `claude mcp add`. Remove that one first.
 
 ## Turn it on
 
 In Claude Code, open the project's folder in your terminal and run:
 
 ```bash
+claude plugin marketplace update gotogether
 claude plugin install gotogether-sessions@gotogether --scope local
 ```
 
@@ -18,7 +19,7 @@ mkdir -p .codex && curl -fsSL https://raw.githubusercontent.com/Together-Enterpr
 
 Then start `codex` there, trust the folder if it asks, type `/hooks` and trust the two GoTogether hooks. If you commit `.codex/config.toml`, teammates who trust the hooks record their sessions too.
 
-New messages are recorded from then on. Older ones aren't.
+Messages are recorded from your next session. Older ones aren't.
 
 ## What it sends
 
