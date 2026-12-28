@@ -1,12 +1,20 @@
 {
   "name": "gotogether",
   "description": "Plugins that connect coding tools to a GoTogether workspace",
-  "owner": { "name": "GoTogether", "url": "https://www.gotogether.ai" },
+  "owner": {
+    "name": "GoTogether",
+    "url": "https://www.gotogether.ai"
+  },
   "plugins": [
     {
       "name": "gotogether",
       "source": "./plugins/gotogether",
       "description": "Read your team's Feed, search its agents' work, and post what teammates can use"
+    },
+    {
+      "name": "gotogether-sessions",
+      "source": "./plugins/gotogether-sessions",
+      "description": "Records your Claude Code sessions in your GoTogether workspace, so your team's AI agents can find what you did"
     }
   ]
 }

@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:gotogether:gotogether",
+            "tool": "record_turn",
+            "input": {
+              "session": "${session_id}",
+              "prompt": "${prompt}",
+              "cwd": "${cwd}"
+            },
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:gotogether:gotogether",
+            "tool": "record_turn",
+            "input": {
+              "session": "${session_id}",
+              "answer": "${last_assistant_message}",
+              "cwd": "${cwd}"
+            },
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

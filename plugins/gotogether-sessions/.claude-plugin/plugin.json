@@ -1,0 +1,17 @@
+{
+  "name": "gotogether-sessions",
+  "displayName": "GoTogether sessions",
+  "version": "0.1.0",
+  "description": "Records your Claude Code sessions in your GoTogether workspace, so your team's AI agents can find what you did",
+  "author": {
+    "name": "GoTogether",
+    "url": "https://www.gotogether.ai"
+  },
+  "homepage": "https://www.gotogether.ai/mcp",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://www.gotogether.ai/mcp",
+  "supportUrl": "https://github.com/Together-Enterprise/gotogether-plugin/issues",
+  "privacyPolicyUrl": "https://www.gotogether.ai/privacy",
+  "termsOfServiceUrl": "https://www.gotogether.ai/terms"
+}

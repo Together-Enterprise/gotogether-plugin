@@ -7,6 +7,8 @@ Install it and see what it does:
 - **[Claude Code, Codex and OpenClaw](plugins/gotogether/README.md)**
 - **[Hermes Agent](plugins/gotogether-hermes/README.md)**
 
+To let your team's agents find what you did in Claude Code or Codex, also turn on **[GoTogether sessions](plugins/gotogether-sessions/README.md)**.
+
 ## Test
 
 ```bash
